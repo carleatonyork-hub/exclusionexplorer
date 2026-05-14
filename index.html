@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cleava Pensions — Fund Explorer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --teal-50:#E1F5EE;--teal-100:#9FE1CB;--teal-600:#0F6E56;--teal-700:#0a5240;
+  --amber:#B45309;--amber-50:#FEF3C7;--amber-100:#FDE68A;
+  --blue:#378ADD;--blue-50:#EFF6FF;
+  --purple:#7B5EA7;--purple-50:#F5F3FF;
+  --red-50:#FEF2F2;--red-600:#DC2626;
+  --gray-50:#F7F7F5;--gray-100:#EEEDE9;--gray-200:#D3D1C7;
+  --gray-400:#9A9890;--gray-700:#3D3D3B;--gray-900:#1A1A18;--white:#FFFFFF;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;
+  --font:'DM Sans',sans-serif;--font-d:'DM Serif Display',serif;
+}
+body{font-family:var(--font);background:var(--gray-50);color:var(--gray-900);min-height:100vh;padding:2rem 1rem 4rem;-webkit-font-smoothing:antialiased;}
+.page{max-width:780px;margin:0 auto;}
+.wordmark{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;}
+.wordmark-icon{width:32px;height:32px;background:var(--teal-600);border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.wordmark-name{font-family:var(--font-d);font-size:20px;color:var(--gray-900);}
+h1{font-family:var(--font-d);font-size:28px;font-weight:400;letter-spacing:-0.02em;margin-bottom:6px;}
+.subtitle{font-size:13px;color:var(--gray-400);line-height:1.6;margin-bottom:2rem;}
+.tab-nav{display:flex;background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);padding:4px;gap:3px;margin-bottom:1.5rem;}
+.tab-btn{flex:1;padding:8px 6px;font-family:var(--font);font-size:11.5px;color:var(--gray-400);background:transparent;border:none;border-radius:var(--r-md);cursor:pointer;transition:all .15s;white-space:nowrap;text-align:center;}
+.tab-btn:hover{color:var(--gray-700);background:var(--gray-50);}
+.tab-btn.active{color:var(--teal-600);background:var(--teal-50);font-weight:500;}
+.tab-panel{display:none;}.tab-panel.active{display:block;}
+.sl{font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.5rem;}
+@media(max-width:520px){.metrics{grid-template-columns:repeat(2,1fr);}}
+.metric{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-md);padding:14px 16px;}
+.metric-label{font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+.metric-value{font-size:24px;font-weight:500;color:var(--gray-900);letter-spacing:-.02em;}
+.metric-value.ac{color:var(--teal-600);}
+.card{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);overflow:hidden;margin-bottom:1rem;}
+.ch{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--gray-100);background:var(--gray-50);}
+.ch-t{font-size:13px;font-weight:500;color:var(--gray-700);}
+.ch-s{font-size:12px;color:var(--gray-400);}
+.pag{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-top:1px solid var(--gray-100);background:var(--gray-50);}
+.pag-i{font-size:12px;color:var(--gray-400);}
+.pag-b{display:flex;gap:6px;}
+.pag-b button{font-family:var(--font);font-size:12px;color:var(--gray-700);background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-sm);padding:5px 12px;cursor:pointer;transition:all .1s;}
+.pag-b button:hover:not(:disabled){background:var(--teal-50);border-color:var(--teal-100);color:var(--teal-600);}
+.pag-b button:disabled{opacity:.35;cursor:default;}
+
+/* ── TAB 1 ── */
+.rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:1.5rem;}
+@media(max-width:480px){.rg{grid-template-columns:repeat(2,1fr);}}
+.rc{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-md);padding:14px;text-align:center;border-top-width:3px;}
+.rc.cau{border-top-color:var(--blue);}
+.rc.bal{border-top-color:var(--teal-600);}
+.rc.gro{border-top-color:var(--purple);}
+.rc.adv{border-top-color:var(--amber);}
+.rc-name{font-size:13px;font-weight:500;color:var(--gray-900);margin-bottom:4px;}
+.rc-sub{font-size:11px;color:var(--gray-400);margin-bottom:10px;line-height:1.4;}
+.rc-num{font-size:26px;font-weight:500;color:var(--gray-900);}
+.rc-lbl{font-size:11px;color:var(--gray-400);margin-top:2px;}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:1.5rem;}
+@media(max-width:480px){.cg{grid-template-columns:1fr;}}
+.ci{display:flex;align-items:center;gap:12px;background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-md);padding:11px 14px;}
+.ci-ico{font-size:18px;width:24px;text-align:center;flex-shrink:0;}
+.ci-name{font-size:13px;font-weight:500;color:var(--gray-900);margin-bottom:2px;}
+.ci-desc{font-size:11px;color:var(--gray-400);}
+.tg{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);overflow:hidden;margin-bottom:1rem;}
+.tc{padding:12px 6px;text-align:center;border-right:1px solid var(--gray-100);cursor:pointer;transition:background .12s;position:relative;}
+.tc:last-child{border-right:none;}
+.tc:hover{background:var(--gray-50);}
+.tc.on{background:var(--teal-50);}
+.tc.on::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--teal-600);}
+.tc-n{font-size:18px;font-weight:500;color:var(--gray-900);line-height:1;}
+.tc.on .tc-n{color:var(--teal-600);}
+.tc-w{font-size:9px;color:var(--gray-400);margin:3px 0 5px;line-height:1.2;}
+.tc-b{display:inline-block;font-size:9px;font-weight:600;color:var(--teal-600);background:var(--teal-50);border-radius:4px;padding:1px 5px;}
+.tc:not(.on) .tc-b{color:var(--gray-400);background:var(--gray-100);}
+.co-item{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;border-bottom:1px solid var(--gray-100);}
+.co-item:last-of-type{border-bottom:none;}
+.co-idx{font-size:11px;color:var(--gray-200);min-width:28px;padding-top:3px;}
+.tags{display:flex;flex-wrap:wrap;gap:5px;}
+.tag{font-size:11px;font-weight:500;background:var(--teal-50);color:var(--teal-600);border-radius:4px;padding:3px 8px;}
+.co-empty{padding:24px 16px;font-size:13px;color:var(--gray-400);line-height:1.6;}
+.co-empty strong{color:var(--gray-700);font-weight:500;}
+
+/* ── TAB 2 ── */
+.sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1.5rem;}
+@media(max-width:520px){.sg{grid-template-columns:1fr;}}
+.sc{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-md);padding:14px;}
+.sc-ico{font-size:20px;margin-bottom:8px;}
+.sc-name{font-size:13px;font-weight:500;margin-bottom:6px;}
+.sc-desc{font-size:11px;color:var(--gray-400);margin-bottom:10px;line-height:1.4;}
+.sa-row{display:flex;justify-content:space-between;}
+.sa-p{font-size:11px;color:var(--gray-400);}
+.sa-v{font-size:12px;font-weight:500;}
+.ab{height:4px;background:var(--gray-100);border-radius:2px;margin:3px 0 6px;overflow:hidden;}
+.af{height:100%;border-radius:2px;}
+.etw{overflow-x:auto;}
+table.ett{width:100%;border-collapse:collapse;font-size:12px;}
+table.ett th{padding:9px 10px;background:var(--gray-50);color:var(--gray-400);font-weight:500;text-align:left;border-bottom:1px solid var(--gray-100);font-size:11px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+table.ett td{padding:10px 10px;border-bottom:1px solid var(--gray-100);vertical-align:middle;}
+table.ett tr:last-child td{border-bottom:none;}
+table.ett tr:hover td{background:var(--gray-50);}
+.en{font-weight:500;color:var(--gray-900);font-size:12px;}
+.es{font-size:11px;color:var(--gray-400);font-family:monospace;}
+.sp{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;white-space:nowrap;}
+.sp-e{background:var(--teal-50);color:var(--teal-600);}
+.sp-b{background:var(--blue-50);color:var(--blue);}
+.sp-a{background:var(--purple-50);color:var(--purple);}
+.ov{font-weight:500;color:var(--gray-900);}
+.sd{display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;line-height:18px;font-size:10px;font-weight:600;}
+.sd-y{background:var(--teal-50);color:var(--teal-600);}
+.sd-n{background:var(--gray-100);color:var(--gray-400);}
+.sd-p{background:var(--amber-50);color:var(--amber);}
+.gap-box{background:var(--amber-50);border:1px solid var(--amber-100);border-radius:var(--r-md);padding:14px 16px;margin-top:1rem;}
+.gap-box h4{font-size:12px;font-weight:500;color:var(--amber);margin-bottom:6px;}
+.gap-box p{font-size:12px;color:var(--gray-700);line-height:1.6;}
+
+/* ── TAB 3 ── */
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem;}
+@media(max-width:520px){.cc{grid-template-columns:1fr;}}
+.cc-col{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);overflow:hidden;}
+.cc-hd{padding:13px 16px;border-bottom:1px solid var(--gray-100);}
+.cc-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
+.cc-lbl.d{color:var(--gray-400);}
+.cc-lbl.e{color:var(--teal-600);}
+.cc-ti{font-size:15px;font-weight:500;color:var(--gray-900);}
+.cr{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-bottom:1px solid var(--gray-100);}
+.cr-l{font-size:12px;color:var(--gray-700);}
+.cr-b{font-size:13px;font-weight:500;}
+.bh{color:var(--red-600);}
+.bl{color:var(--teal-600);}
+.ct{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--gray-50);border-top:1px solid var(--gray-100);}
+.ct-l{font-size:12px;font-weight:500;color:var(--gray-700);}
+.ct-v{font-size:16px;font-weight:500;}
+.sb{background:var(--teal-50);border:1px solid var(--teal-100);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:1.5rem;display:flex;align-items:center;gap:16px;}
+.sb-n{font-size:36px;font-weight:500;color:var(--teal-600);letter-spacing:-.03em;white-space:nowrap;}
+.sb-t h3{font-size:14px;font-weight:500;color:var(--teal-700);margin-bottom:4px;}
+.sb-t p{font-size:12px;color:var(--teal-600);opacity:.8;line-height:1.5;}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;}
+table.cmp th{padding:9px 14px;background:var(--gray-50);color:var(--gray-400);font-weight:500;text-align:left;border-bottom:1px solid var(--gray-100);font-size:11px;text-transform:uppercase;letter-spacing:.04em;}
+table.cmp td{padding:11px 14px;border-bottom:1px solid var(--gray-100);vertical-align:top;}
+table.cmp tr:last-child td{border-bottom:none;}
+table.cmp tr.cr-row td{background:var(--teal-50);}
+.cn{font-weight:500;color:var(--gray-900);}
+.ce{font-size:11px;color:var(--gray-400);margin-top:2px;}
+.cf{font-weight:500;}
+.cf.ex{color:var(--red-600);}
+.cf.mi{color:var(--amber);}
+.cf.ch{color:var(--teal-600);}
+.csv{font-size:12px;font-weight:500;}
+.sp-pos{color:var(--teal-600);}
+.sp-neg{color:var(--red-600);}
+.sp-mut{color:var(--gray-400);}
+.cb{background:var(--teal-600);color:white;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+
+/* ── TAB 4: FUND BUILDER ── */
+.eg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:1.25rem;}
+@media(max-width:460px){.eg{grid-template-columns:1fr;}}
+.et{display:flex;align-items:center;gap:12px;background:var(--white);border:1.5px solid var(--gray-100);border-radius:var(--r-md);padding:10px 14px;cursor:pointer;transition:all .15s;user-select:none;}
+.et:hover{border-color:var(--teal-100);}
+.et.on{border-color:var(--teal-600);background:var(--teal-50);}
+.et-emoji{font-size:18px;width:24px;text-align:center;flex-shrink:0;}
+.et-label{font-size:13px;color:var(--gray-700);}
+.et.on .et-label{color:var(--teal-600);font-weight:500;}
+.et-chk{margin-left:auto;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--gray-200);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;transition:all .15s;flex-shrink:0;}
+.et.on .et-chk{background:var(--teal-600);border-color:var(--teal-600);color:white;}
+.rs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem;}
+.ro{padding:10px 8px;text-align:center;background:var(--white);border:1.5px solid var(--gray-100);border-radius:var(--r-md);cursor:pointer;transition:all .15s;}
+.ro:hover{background:var(--gray-50);}
+.ro.on.cau{border-color:var(--blue);background:var(--blue-50);}
+.ro.on.bal{border-color:var(--teal-600);background:var(--teal-50);}
+.ro.on.gro{border-color:var(--purple);background:var(--purple-50);}
+.ro.on.adv{border-color:var(--amber);background:var(--amber-50);}
+.ro-name{font-size:12px;font-weight:500;color:var(--gray-700);margin-bottom:2px;}
+.ro.on .ro-name{color:var(--gray-900);}
+.ro-ret{font-size:10px;color:var(--gray-400);}
+.fs{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);overflow:hidden;}
+.fs-top{padding:20px 20px 16px;border-bottom:1px solid var(--gray-100);}
+.fc{font-size:11px;font-family:monospace;color:var(--gray-400);letter-spacing:.06em;margin-bottom:6px;}
+.ft{font-family:var(--font-d);font-size:22px;font-weight:400;letter-spacing:-.01em;color:var(--gray-900);margin-bottom:4px;}
+.fsu{font-size:13px;color:var(--gray-400);}
+.fss{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--gray-100);}
+.fst{padding:14px 16px;border-right:1px solid var(--gray-100);}
+.fst:last-child{border-right:none;}
+.fst-l{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400);margin-bottom:4px;}
+.fst-v{font-size:16px;font-weight:500;color:var(--gray-900);}
+.fst-v.tl{color:var(--teal-600);}
+.as{padding:16px 20px;border-bottom:1px solid var(--gray-100);}
+.as-l{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400);margin-bottom:10px;}
+.av{height:28px;border-radius:6px;overflow:hidden;display:flex;margin-bottom:10px;}
+.av-s{height:100%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;transition:width .3s ease;}
+.av-s.eq{background:var(--teal-600);}
+.av-s.bd{background:var(--blue);}
+.av-s.al{background:var(--purple);}
+.al-leg{display:flex;gap:16px;flex-wrap:wrap;}
+.al-li{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gray-700);}
+.al-dot{width:10px;height:10px;border-radius:50%;}
+.slvs{padding:0 20px 16px;border-bottom:1px solid var(--gray-100);}
+.sr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:16px;}
+@media(max-width:500px){.sr{grid-template-columns:1fr;}}
+.sb2{border:1px solid var(--gray-100);border-radius:var(--r-md);padding:12px;position:relative;}
+.sb2-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;}
+.sb2-lbl.eq{color:var(--teal-600);}
+.sb2-lbl.bd{color:var(--blue);}
+.sb2-lbl.al{color:var(--purple);}
+.sb2-etf{font-size:12px;font-weight:500;color:var(--gray-900);margin-bottom:2px;line-height:1.4;}
+.sb2-prov{font-size:10px;color:var(--gray-400);}
+.sb2-ocf{font-size:11px;font-weight:500;color:var(--gray-700);margin-top:6px;}
+.sb2-pct{position:absolute;top:10px;right:10px;font-size:11px;font-weight:600;color:var(--gray-400);}
+.cvs{padding:16px 20px;border-bottom:1px solid var(--gray-100);}
+.cv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+@media(max-width:460px){.cv-grid{grid-template-columns:repeat(2,1fr);}}
+.cv{background:var(--gray-50);border-radius:var(--r-sm);padding:8px 10px;}
+.cv.off{opacity:.4;}
+.cv.ok{background:var(--teal-50);}
+.cv.warn{background:var(--amber-50);}
+.cv.gap{background:var(--red-50);}
+.cv-ico{font-size:14px;margin-bottom:3px;}
+.cv-name{font-size:10px;color:var(--gray-700);font-weight:500;line-height:1.3;}
+.cv-st{font-size:9px;margin-top:2px;}
+.cv-st.ok{color:var(--teal-600);}
+.cv-st.warn{color:var(--amber);}
+.cv-st.err{color:var(--red-600);}
+.cv-st.off{color:var(--gray-400);}
+/* Cost within builder */
+.bld-cost{padding:16px 20px;border-bottom:1px solid var(--gray-100);}
+.bld-cost-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.bcc{background:var(--gray-50);border-radius:var(--r-md);padding:12px;text-align:center;}
+.bcc-pot{font-size:11px;color:var(--gray-400);margin-bottom:4px;}
+.bcc-fee{font-size:18px;font-weight:500;color:var(--teal-600);}
+.bcc-sub{font-size:10px;color:var(--gray-400);margin-top:2px;}
+table.bct{width:100%;border-collapse:collapse;font-size:12px;}
+table.bct th{padding:7px 12px;background:var(--gray-50);color:var(--gray-400);font-weight:500;text-align:left;border-bottom:1px solid var(--gray-100);font-size:10px;text-transform:uppercase;letter-spacing:.04em;}
+table.bct td{padding:9px 12px;border-bottom:1px solid var(--gray-100);font-size:12px;}
+table.bct tr:last-child td{border-bottom:none;}
+table.bct tr.my-row td{background:var(--teal-50);}
+.bct-name{font-weight:500;color:var(--gray-900);}
+.bct-fee{font-weight:500;}
+.bct-save{font-weight:500;font-size:11px;}
+.bct-save.pos{color:var(--teal-600);}
+.bct-save.neg{color:var(--red-600);}
+.bct-save.me{color:var(--gray-400);}
+
+/* ── TAB 5: ALL 512 FUNDS ── */
+.f5-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center;}
+.f5-filter-group{display:flex;gap:4px;flex-wrap:wrap;}
+.f5-filter-group label{font-size:11px;color:var(--gray-400);align-self:center;margin-right:4px;}
+.f5-btn{font-family:var(--font);font-size:11px;padding:5px 10px;border-radius:20px;border:1px solid var(--gray-200);background:var(--white);color:var(--gray-700);cursor:pointer;transition:all .12s;}
+.f5-btn:hover{background:var(--gray-50);}
+.f5-btn.on{background:var(--teal-600);border-color:var(--teal-600);color:white;}
+.f5-summary{font-size:12px;color:var(--gray-400);margin-bottom:10px;}
+.f5-summary strong{color:var(--gray-900);}
+.f5-table-wrap{overflow-x:auto;}
+table.f5t{width:100%;border-collapse:collapse;font-size:12px;}
+table.f5t th{padding:9px 12px;background:var(--gray-50);color:var(--gray-400);font-weight:500;text-align:left;border-bottom:1px solid var(--gray-100);font-size:10px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+table.f5t td{padding:9px 12px;border-bottom:1px solid var(--gray-100);vertical-align:middle;}
+table.f5t tr:hover td{background:var(--gray-50);cursor:pointer;}
+table.f5t tr:last-child td{border-bottom:none;}
+.f5-code{font-family:monospace;font-size:11px;color:var(--gray-400);}
+.f5-profile{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.f5-cau{background:var(--blue-50);color:var(--blue);}
+.f5-bal{background:var(--teal-50);color:var(--teal-600);}
+.f5-gro{background:var(--purple-50);color:var(--purple);}
+.f5-adv{background:var(--amber-50);color:var(--amber);}
+.f5-excl-tags{display:flex;flex-wrap:wrap;gap:3px;}
+.f5-tag{font-size:9px;font-weight:500;background:var(--teal-50);color:var(--teal-600);border-radius:3px;padding:2px 6px;}
+.f5-tag.none{color:var(--gray-400);background:var(--gray-100);}
+.f5-etf{font-size:11px;color:var(--gray-700);font-weight:500;}
+.f5-ocf{font-size:11px;font-weight:500;color:var(--gray-900);}
+.f5-allin{font-size:11px;font-weight:500;color:var(--teal-600);}
+.f5-view{font-size:10px;font-weight:500;color:var(--teal-600);background:var(--teal-50);border:none;border-radius:4px;padding:3px 8px;cursor:pointer;font-family:var(--font);}
+.f5-view:hover{background:var(--teal-100);}
+/* ── REBALANCING (mini in builder + Tab 6) ── */
+.rb-section{padding:16px 20px;border-top:1px solid var(--gray-100);}
+.rb-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;}
+.rb-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px;}
+.rb-group-label{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400);}
+.rb-opts{display:flex;gap:4px;}
+.rb-opt{font-family:var(--font);font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--gray-200);background:var(--white);color:var(--gray-700);cursor:pointer;transition:all .12s;white-space:nowrap;}
+.rb-opt:hover{background:var(--gray-50);}
+.rb-opt.on{background:var(--teal-600);border-color:var(--teal-600);color:white;}
+.rb-mini-chart{border-radius:var(--r-md);overflow:hidden;background:var(--gray-50);margin-bottom:12px;}
+.rb-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.rb-stat{background:var(--gray-50);border-radius:var(--r-sm);padding:10px 12px;text-align:center;}
+.rb-stat-v{font-size:18px;font-weight:500;color:var(--gray-900);}
+.rb-stat-v.amber{color:var(--amber);}
+.rb-stat-l{font-size:10px;color:var(--gray-400);margin-top:2px;}
+.rb-open-btn{width:100%;font-family:var(--font);font-size:12px;font-weight:500;color:var(--teal-600);background:var(--teal-50);border:1px solid var(--teal-100);border-radius:var(--r-md);padding:9px;cursor:pointer;transition:all .15s;}
+.rb-open-btn:hover{background:var(--teal-100);}
+/* Tab 6 */
+.sim-settings{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1.5rem;}
+@media(max-width:480px){.sim-settings{grid-template-columns:1fr;}}
+.sim-set-card{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-md);padding:14px;}
+.sim-set-label{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--gray-400);margin-bottom:8px;}
+.sim-opts{display:flex;gap:5px;flex-wrap:wrap;}
+.sim-opt{font-family:var(--font);font-size:11px;padding:5px 11px;border-radius:20px;border:1px solid var(--gray-200);background:var(--white);color:var(--gray-700);cursor:pointer;transition:all .12s;}
+.sim-opt:hover{background:var(--gray-50);}
+.sim-opt.on{background:var(--teal-600);border-color:var(--teal-600);color:white;}
+.sim-pot-input{font-family:var(--font);font-size:13px;color:var(--gray-900);background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r-sm);padding:6px 10px;width:100%;outline:none;}
+.sim-pot-input:focus{border-color:var(--teal-600);}
+.sim-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+@media(max-width:520px){.sim-summary{grid-template-columns:repeat(2,1fr);}}
+.sim-card{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-md);padding:14px;}
+.sim-card-l{font-size:11px;color:var(--gray-400);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;}
+.sim-card-v{font-size:20px;font-weight:500;color:var(--gray-900);letter-spacing:-.02em;}
+.sim-card-v.tl{color:var(--teal-600);}
+.sim-card-v.am{color:var(--amber);}
+.sim-chart-wrap{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);padding:16px;margin-bottom:1rem;overflow:hidden;}
+.sim-chart-title{font-size:12px;font-weight:500;color:var(--gray-700);margin-bottom:4px;}
+.sim-chart-sub{font-size:11px;color:var(--gray-400);margin-bottom:12px;}
+.sim-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;}
+.sim-leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gray-700);}
+.sim-leg-dot{width:20px;height:3px;border-radius:2px;}
+.sim-leg-dash{width:20px;height:2px;background:repeating-linear-gradient(to right,currentColor 0,currentColor 4px,transparent 4px,transparent 7px);}
+.rb-log{background:var(--white);border:1px solid var(--gray-100);border-radius:var(--r-lg);overflow:hidden;}
+table.rbl{width:100%;border-collapse:collapse;font-size:12px;}
+table.rbl th{padding:9px 14px;background:var(--gray-50);color:var(--gray-400);font-weight:500;text-align:left;border-bottom:1px solid var(--gray-100);font-size:10px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+table.rbl td{padding:9px 14px;border-bottom:1px solid var(--gray-100);vertical-align:middle;}
+table.rbl tr:last-child td{border-bottom:none;}
+.rbl-mo{font-family:monospace;font-size:11px;color:var(--gray-400);}
+.rbl-reason{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;}
+.rbl-thresh{background:var(--amber-50);color:var(--amber);}
+.rbl-sched{background:var(--blue-50);color:var(--blue);}
+.rbl-both{background:var(--teal-50);color:var(--teal-600);}
+.rbl-drift{font-weight:500;color:var(--amber);}
+.rbl-trade{font-size:11px;color:var(--gray-700);}
+.rbl-trade.buy{color:var(--teal-600);}
+.rbl-trade.sell{color:var(--red-600);}
+.no-events{padding:20px;text-align:center;font-size:13px;color:var(--gray-400);}
+.footer{margin-top:2.5rem;text-align:center;font-size:11px;color:var(--gray-200);}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="wordmark">
+    <div class="wordmark-icon"><svg viewBox="0 0 18 18" fill="none"><path d="M9 2.5C5.41 2.5 2.5 5.41 2.5 9s2.91 6.5 6.5 6.5 6.5-2.91 6.5-6.5S12.59 2.5 9 2.5zm0 2.25a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5zm0 9.25a5.2 5.2 0 0 1-4.33-2.32C4.69 10.27 7.17 9.5 9 9.5s4.31.77 4.33 2.18A5.2 5.2 0 0 1 9 14z" fill="#fff"/></svg></div>
+    <span class="wordmark-name">Cleava Pensions</span>
+  </div>
+  <h1>Fund Architecture Explorer</h1>
+  <p class="subtitle">512 ethical fund pots · 4 risk profiles · ETF-based · SECCL custody</p>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('t1',this)">Combinations</button>
+    <button class="tab-btn" onclick="showTab('t2',this)">ETF Framework</button>
+    <button class="tab-btn" onclick="showTab('t3',this)">Cost Analysis</button>
+    <button class="tab-btn" onclick="showTab('t4',this)">Fund Builder</button>
+    <button class="tab-btn" onclick="showTab('t5',this)">All 512 Funds</button>
+    <button class="tab-btn" onclick="showTab('t6',this)">Rebalancing</button>
+  </nav>
+
+  <!-- ═══ TAB 1 ═══ -->
+  <div id="tab-t1" class="tab-panel active">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Total fund pots</div><div class="metric-value ac">512</div></div>
+      <div class="metric"><div class="metric-label">Exclusion combos</div><div class="metric-value">128</div></div>
+      <div class="metric"><div class="metric-label">Risk profiles</div><div class="metric-value">4</div></div>
+      <div class="metric"><div class="metric-label">Per risk profile</div><div class="metric-value">128</div></div>
+    </div>
+    <p class="sl">Fund pots per risk profile</p>
+    <div class="rg">
+      <div class="rc cau"><div class="rc-name">Cautious</div><div class="rc-sub">Capital preservation · green bond weighting</div><div class="rc-num">128</div><div class="rc-lbl">fund pots</div></div>
+      <div class="rc bal"><div class="rc-name">Balanced</div><div class="rc-sub">Steady growth · equity/bond mix</div><div class="rc-num">128</div><div class="rc-lbl">fund pots</div></div>
+      <div class="rc gro"><div class="rc-name">Growth</div><div class="rc-sub">Higher equity · long-term growth</div><div class="rc-num">128</div><div class="rc-lbl">fund pots</div></div>
+      <div class="rc adv"><div class="rc-name">Adventurous</div><div class="rc-sub">Max equity · highest growth potential</div><div class="rc-num">128</div><div class="rc-lbl">fund pots</div></div>
+    </div>
+    <p class="sl">The 7 exclusion categories</p>
+    <div class="cg">
+      <div class="ci"><div class="ci-ico">🌍</div><div><div class="ci-name">Environment / Climate</div><div class="ci-desc">Accelerating climate breakdown</div></div></div>
+      <div class="ci"><div class="ci-ico">🛢</div><div><div class="ci-name">Oil, Gas &amp; Fossil Fuels</div><div class="ci-desc">Coal, oil, gas extraction</div></div></div>
+      <div class="ci"><div class="ci-ico">⛏</div><div><div class="ci-name">Mining</div><div class="ci-desc">Destructive resource extraction</div></div></div>
+      <div class="ci"><div class="ci-ico">🐰</div><div><div class="ci-name">Animal Testing</div><div class="ci-desc">Cosmetic or medical testing</div></div></div>
+      <div class="ci"><div class="ci-ico">⚔️</div><div><div class="ci-name">Weapons &amp; Arms</div><div class="ci-desc">Military equipment manufacturers</div></div></div>
+      <div class="ci"><div class="ci-ico">✊</div><div><div class="ci-name">Human Rights</div><div class="ci-desc">Companies linked to abuses</div></div></div>
+      <div class="ci"><div class="ci-ico">🚬</div><div><div class="ci-name">Tobacco</div><div class="ci-desc">Producers and distributors</div></div></div>
+    </div>
+    <p class="sl">Browse combinations by exclusion count</p>
+    <div class="tg" id="tierGrid"></div>
+    <div class="card" id="comboPanel"></div>
+  </div>
+
+  <!-- ═══ TAB 2 ═══ -->
+  <div id="tab-t2" class="tab-panel">
+    <p style="font-size:13px;color:var(--gray-400);line-height:1.6;margin-bottom:1.5rem;">Each fund pot is built from three ETF sleeves. Ethical screening is delivered by the ETFs' own index methodology — no separate data licence required.</p>
+    <p class="sl">The three asset sleeves</p>
+    <div class="sg">
+      <div class="sc"><div class="sc-ico">📈</div><div class="sc-name">Ethical Equities</div><div class="sc-desc">ESG-screened global equities. Primary ethical screening sleeve.</div>
+        <div class="sa-row"><span class="sa-p">Cautious</span><span class="sa-v">30%</span></div><div class="ab"><div class="af" style="width:30%;background:var(--teal-600)"></div></div>
+        <div class="sa-row"><span class="sa-p">Balanced</span><span class="sa-v">55%</span></div><div class="ab"><div class="af" style="width:55%;background:var(--teal-600)"></div></div>
+        <div class="sa-row"><span class="sa-p">Growth</span><span class="sa-v">75%</span></div><div class="ab"><div class="af" style="width:75%;background:var(--teal-600)"></div></div>
+        <div class="sa-row"><span class="sa-p">Adventurous</span><span class="sa-v">90%</span></div><div class="ab"><div class="af" style="width:90%;background:var(--teal-600)"></div></div>
+      </div>
+      <div class="sc"><div class="sc-ico">🌿</div><div class="sc-name">Green Bonds</div><div class="sc-desc">Bonds financing environmental projects. Inherently fossil-fuel free.</div>
+        <div class="sa-row"><span class="sa-p">Cautious</span><span class="sa-v">50%</span></div><div class="ab"><div class="af" style="width:50%;background:var(--blue)"></div></div>
+        <div class="sa-row"><span class="sa-p">Balanced</span><span class="sa-v">30%</span></div><div class="ab"><div class="af" style="width:30%;background:var(--blue)"></div></div>
+        <div class="sa-row"><span class="sa-p">Growth</span><span class="sa-v">15%</span></div><div class="ab"><div class="af" style="width:15%;background:var(--blue)"></div></div>
+        <div class="sa-row"><span class="sa-p">Adventurous</span><span class="sa-v">5%</span></div><div class="ab"><div class="af" style="width:5%;background:var(--blue)"></div></div>
+      </div>
+      <div class="sc"><div class="sc-ico">♻️</div><div class="sc-name">Sustainable Alternatives</div><div class="sc-desc">Clean energy and renewable infrastructure. Pre-screened by mandate.</div>
+        <div class="sa-row"><span class="sa-p">Cautious</span><span class="sa-v">20%</span></div><div class="ab"><div class="af" style="width:20%;background:var(--purple)"></div></div>
+        <div class="sa-row"><span class="sa-p">Balanced</span><span class="sa-v">15%</span></div><div class="ab"><div class="af" style="width:15%;background:var(--purple)"></div></div>
+        <div class="sa-row"><span class="sa-p">Growth</span><span class="sa-v">10%</span></div><div class="ab"><div class="af" style="width:10%;background:var(--purple)"></div></div>
+        <div class="sa-row"><span class="sa-p">Adventurous</span><span class="sa-v">5%</span></div><div class="ab"><div class="af" style="width:5%;background:var(--purple)"></div></div>
+      </div>
+    </div>
+    <p class="sl">ETF universe — screening coverage matrix</p>
+    <div class="card"><div class="etw"><table class="ett"><thead><tr><th>ETF</th><th>Sleeve</th><th>OCF</th><th>Env</th><th>Oil</th><th>Mine</th><th>Animal</th><th>Arms</th><th>Rights</th><th>Tobacco</th></tr></thead><tbody id="etfTbody"></tbody></table></div></div>
+    <div style="font-size:11px;color:var(--gray-400);display:flex;gap:12px;margin-bottom:1rem;flex-wrap:wrap;">
+      <span><span class="sd sd-y">✓</span> Excluded by index</span>
+      <span><span class="sd sd-p">~</span> Partial / ESG-score</span>
+      <span><span class="sd sd-n">–</span> Not screened</span>
+    </div>
+    <div class="gap-box"><h4>⚠️ Coverage gaps to raise with SECCL</h4><p><strong>Mining</strong> and <strong>Animal Testing</strong> are the hardest to screen at ETF level. Confirm with SECCL whether LGIM Future World's partial approach is sufficient, or whether a bespoke overlay is needed.</p></div>
+  </div>
+
+  <!-- ═══ TAB 3 ═══ -->
+  <div id="tab-t3" class="tab-panel">
+    <p style="font-size:13px;color:var(--gray-400);line-height:1.6;margin-bottom:1.5rem;">ETFs deliver the same ethical outcome at a fraction of the cost, with no separate screening data licence. The saving is passed directly to the customer.</p>
+    <p class="sl">Cost breakdown — ETF vs direct stock portfolio</p>
+    <div class="cc">
+      <div class="cc-col"><div class="cc-hd"><div class="cc-lbl d">Traditional approach</div><div class="cc-ti">Direct stock portfolio</div></div>
+        <div class="cr"><span class="cr-l">Active fund management</span><span class="cr-b bh">45 bps</span></div>
+        <div class="cr"><span class="cr-l">ESG screening data licence</span><span class="cr-b bh">10 bps</span></div>
+        <div class="cr"><span class="cr-l">Stock trading &amp; dealing</span><span class="cr-b bh">15 bps</span></div>
+        <div class="cr"><span class="cr-l">Per-stock custody charges</span><span class="cr-b bh">12 bps</span></div>
+        <div class="cr"><span class="cr-l">Rebalancing overhead</span><span class="cr-b bh">8 bps</span></div>
+        <div class="ct"><span class="ct-l">Delivery cost</span><span class="ct-v bh">~90 bps</span></div>
+      </div>
+      <div class="cc-col"><div class="cc-hd"><div class="cc-lbl e">Cleava approach</div><div class="cc-ti">ETF model portfolios</div></div>
+        <div class="cr"><span class="cr-l">Weighted avg ETF OCF</span><span class="cr-b bl">20 bps</span></div>
+        <div class="cr"><span class="cr-l">ESG screening</span><span class="cr-b bl">0 bps <small style="color:var(--gray-400)">(built in)</small></span></div>
+        <div class="cr"><span class="cr-l">ETF dealing (minimal)</span><span class="cr-b bl">2 bps</span></div>
+        <div class="cr"><span class="cr-l">SECCL custody (max)</span><span class="cr-b bl">8 bps</span></div>
+        <div class="cr"><span class="cr-l">Rebalancing overhead</span><span class="cr-b bl">2 bps</span></div>
+        <div class="ct"><span class="ct-l">Delivery cost</span><span class="ct-v bl">~32 bps</span></div>
+      </div>
+    </div>
+    <div class="sb"><div class="sb-n">~58 bps</div><div class="sb-t"><h3>Annual saving vs direct stock approach</h3><p>0.58% saved before Cleava's margin. On a £50,000 pot that's £290 every year. After adding a 12 bps Cleava margin, the all-in fee sits at ~40 bps — below every ethical competitor.</p></div></div>
+    <p class="sl">Competitor all-in fee comparison</p>
+    <div class="card"><table class="cmp"><thead><tr><th>Provider</th><th>Ethical offering</th><th>All-in fee</th><th>vs Cleava (40 bps)</th></tr></thead>
+      <tbody>
+        <tr><td><div class="cn">Penfold</div></td><td><div class="ce">Sustainable fund range</div></td><td><div class="cf ex">75 bps</div></td><td><div class="csv sp-pos">Cleava 35 bps cheaper</div></td></tr>
+        <tr><td><div class="cn">PensionBee</div></td><td><div class="ce">Fossil Fuel Free plan</div></td><td><div class="cf ex">75 bps</div></td><td><div class="csv sp-pos">Cleava 35 bps cheaper</div></td></tr>
+        <tr><td><div class="cn">Wealthify</div></td><td><div class="ce">Ethical plan</div></td><td><div class="cf ex">60 bps</div></td><td><div class="csv sp-pos">Cleava 20 bps cheaper</div></td></tr>
+        <tr><td><div class="cn">Moneybox</div></td><td><div class="ce">ESG fund options</div></td><td><div class="cf mi">60–90 bps</div></td><td><div class="csv sp-pos">Cleava 20–50 bps cheaper</div></td></tr>
+        <tr><td><div class="cn">Nutmeg</div></td><td><div class="ce">Socially Responsible</div></td><td><div class="cf mi">45–75 bps</div></td><td><div class="csv sp-pos">Cleava 5–35 bps cheaper</div></td></tr>
+        <tr><td><div class="cn">Nest</div></td><td><div class="ce">Ethical (no customisation)</div></td><td><div class="cf ch">30 bps</div></td><td><div class="csv sp-neg">Cleava 10 bps more<br><small style="color:var(--gray-400)">Non-profit · no user control</small></div></td></tr>
+        <tr class="cr-row"><td><div class="cn">Cleava <span class="cb">TARGET</span></div></td><td><div class="ce">7 exclusions · 4 risk profiles</div></td><td><div class="cf ch">~40 bps</div></td><td><div class="csv sp-mut">ETF 20 + SECCL 8 + Cleava 12</div></td></tr>
+      </tbody>
+    </table></div>
+    <div class="metrics" style="margin-top:1rem;">
+      <div class="metric"><div class="metric-label">ETF OCF (avg)</div><div class="metric-value ac">20 bps</div></div>
+      <div class="metric"><div class="metric-label">SECCL custody</div><div class="metric-value">8 bps</div></div>
+      <div class="metric"><div class="metric-label">Cleava margin</div><div class="metric-value">12 bps</div></div>
+      <div class="metric"><div class="metric-label">All-in target</div><div class="metric-value ac">40 bps</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB 4: FUND BUILDER ═══ -->
+  <div id="tab-t4" class="tab-panel">
+    <p style="font-size:13px;color:var(--gray-400);line-height:1.6;margin-bottom:1.5rem;">Toggle exclusions and select a risk profile to see exactly what that fund looks like — the ETFs it holds, its weighted OCF, and a live cost comparison against competitors.</p>
+    <p class="sl">Select exclusions</p>
+    <div class="eg" id="exclGrid"></div>
+    <p class="sl">Select risk profile</p>
+    <div class="rs" id="riskSel"></div>
+    <p class="sl">Your fund</p>
+    <div class="fs" id="factsheet"></div>
+  </div>
+
+  <!-- ═══ TAB 5: ALL 512 FUNDS ═══ -->
+  <div id="tab-t5" class="tab-panel">
+    <p style="font-size:13px;color:var(--gray-400);line-height:1.6;margin-bottom:1rem;">Every one of the 512 pre-built fund configurations. Filter by risk profile or number of exclusions. Click any row to load it in the Fund Builder.</p>
+    <div class="f5-filters">
+      <div class="f5-filter-group"><label>Profile:</label><div id="profileFilters"></div></div>
+      <div class="f5-filter-group"><label>Exclusions:</label><div id="exclFilters"></div></div>
+    </div>
+    <div class="f5-summary" id="f5Summary"></div>
+    <div class="card"><div class="f5-table-wrap"><table class="f5t"><thead><tr><th>Fund code</th><th>Profile</th><th>Exclusions</th><th>Equity ETF</th><th>ETF OCF</th><th>All-in</th><th></th></tr></thead><tbody id="f5Tbody"></tbody></table></div><div class="pag" id="f5Pag" style="display:none"></div></div>
+  </div>
+
+  <!-- ═══ TAB 6: REBALANCING SIMULATOR ═══ -->
+  <div id="tab-t6" class="tab-panel">
+    <p style="font-size:13px;color:var(--gray-400);line-height:1.6;margin-bottom:1.5rem;">Sleeve-level rebalancing keeps each fund's equity/bond/alt split on target as markets move. Configure the trigger rules and simulate how this fund drifts and rebalances over time. <em>Growth rates are illustrative, not projections.</em></p>
+    <p class="sl">Simulation settings</p>
+    <div class="sim-settings">
+      <div class="sim-set-card">
+        <div class="sim-set-label">Risk profile</div>
+        <div class="sim-opts" id="s6RiskOpts"></div>
+      </div>
+      <div class="sim-set-card">
+        <div class="sim-set-label">Starting pot size</div>
+        <input class="sim-pot-input" id="s6Pot" type="number" value="50000" min="1000" step="1000" onchange="runSim()">
+      </div>
+      <div class="sim-set-card">
+        <div class="sim-set-label">Drift threshold (trigger rebalance when any sleeve drifts by)</div>
+        <div class="sim-opts" id="s6ThreshOpts"></div>
+      </div>
+      <div class="sim-set-card">
+        <div class="sim-set-label">Scheduled frequency (also rebalance on a fixed schedule)</div>
+        <div class="sim-opts" id="s6FreqOpts"></div>
+      </div>
+      <div class="sim-set-card">
+        <div class="sim-set-label">Time horizon</div>
+        <div class="sim-opts" id="s6HorizOpts"></div>
+      </div>
+    </div>
+    <p class="sl">Simulation results</p>
+    <div class="sim-summary" id="s6Summary"></div>
+    <div class="sim-chart-wrap">
+      <div class="sim-chart-title">Sleeve allocation drift over time</div>
+      <div class="sim-chart-sub">Solid lines = actual allocation · Dashed lines = target · <span style="color:var(--amber)">⬥ R</span> = rebalance event</div>
+      <div id="s6Chart"></div>
+      <div class="sim-legend">
+        <div class="sim-leg-item"><div class="sim-leg-dot" style="background:var(--teal-600)"></div>Ethical Equities</div>
+        <div class="sim-leg-item"><div class="sim-leg-dot" style="background:var(--blue)"></div>Green Bonds</div>
+        <div class="sim-leg-item"><div class="sim-leg-dot" style="background:var(--purple)"></div>Sustainable Alt.</div>
+        <div class="sim-leg-item"><div style="width:20px;height:2px;background:repeating-linear-gradient(to right,#ccc 0,#ccc 4px,transparent 4px,transparent 7px)"></div>Targets</div>
+        <div class="sim-leg-item"><div style="width:10px;height:10px;border-radius:50%;background:var(--amber)"></div>Rebalance</div>
+      </div>
+    </div>
+    <p class="sl">Rebalance event log</p>
+    <div class="rb-log" id="s6Log"></div>
+  </div>
+
+  <footer class="footer">London Ethical Asset Management Limited trading as Cleava Pensions &mdash; Internal use only</footer>
+</div>
+
+<script>
+// ═══ SHARED DATA ═══
+const EXCL_META=[
+  {emoji:'🌍',label:'Environment / Climate',short:'Env'},
+  {emoji:'🛢',label:'Oil, Gas & Fossil Fuels',short:'Oil & Gas'},
+  {emoji:'⛏',label:'Mining',short:'Mining'},
+  {emoji:'🐰',label:'Animal Testing',short:'Animals'},
+  {emoji:'⚔️',label:'Weapons & Arms',short:'Weapons'},
+  {emoji:'✊',label:'Human Rights',short:'Human Rights'},
+  {emoji:'🚬',label:'Tobacco',short:'Tobacco'},
+];
+const RISK_PROFILES={
+  cautious:   {label:'Cautious',    ret:'3–5%',  vol:'Low',      eq:30,bd:50,al:20,cls:'cau',f5cls:'f5-cau'},
+  balanced:   {label:'Balanced',    ret:'5–7%',  vol:'Medium',   eq:55,bd:30,al:15,cls:'bal',f5cls:'f5-bal'},
+  growth:     {label:'Growth',      ret:'7–9%',  vol:'Med-High', eq:75,bd:15,al:10,cls:'gro',f5cls:'f5-gro'},
+  adventurous:{label:'Adventurous', ret:'9–12%', vol:'High',     eq:90,bd:5, al:5, cls:'adv',f5cls:'f5-adv'},
+};
+const COMPETITORS=[
+  {name:'Penfold',      fee:0.0075},
+  {name:'PensionBee',   fee:0.0075},
+  {name:'Wealthify',    fee:0.0060},
+  {name:'Moneybox',     fee:0.0075},
+  {name:'Nutmeg',       fee:0.0060},
+];
+const EQ_ETFS=[
+  {name:'LGIM Future World ESG',           short:'LGIM Future World', prov:'LGIM',    ocf:0.0025,covers:[1,1,2,2,1,1,1]},
+  {name:'iShares MSCI World ex Fossil Fuels',short:'iShares ex-FF',  prov:'iShares', ocf:0.0020,covers:[1,1,1,0,0,0,0]},
+  {name:'iShares MSCI World ESG Screened', short:'iShares ESG Screened',prov:'iShares',ocf:0.0020,covers:[1,1,0,0,1,1,1]},
+];
+const BOND_ETF={name:'Lyxor / Amundi Green Bond',  prov:'Lyxor/Amundi',ocf:0.0009};
+const ALT_ETF ={name:'iShares Global Clean Energy', prov:'iShares',     ocf:0.0065};
+const SECCL=0.0008, CLEAVA=0.0012;
+
+const ETF_TABLE_DATA=[
+  {name:'iShares MSCI World ESG Screened',sub:'SAWD · iShares',sleeve:'equity',ocf:0.20,s:[1,1,0,0,1,1,1]},
+  {name:'iShares MSCI World ex Fossil Fuels',sub:'XWEX · iShares',sleeve:'equity',ocf:0.20,s:[1,1,1,0,0,0,0]},
+  {name:'Vanguard ESG Developed World All Cap',sub:'V3AA · Vanguard',sleeve:'equity',ocf:0.20,s:[1,1,0,0,1,1,1]},
+  {name:'Xtrackers MSCI World ESG Leaders',sub:'XWDL · Xtrackers',sleeve:'equity',ocf:0.20,s:[1,1,0,0,1,1,1]},
+  {name:'LGIM Future World ESG Developed',sub:'LGGG · LGIM',sleeve:'equity',ocf:0.25,s:[1,1,2,2,1,1,1]},
+  {name:'iShares Global Green Bond',sub:'IGBO · iShares',sleeve:'bond',ocf:0.20,s:[1,1,1,1,1,1,1]},
+  {name:'Lyxor / Amundi Green Bond',sub:'CLIM · Lyxor',sleeve:'bond',ocf:0.09,s:[1,1,1,1,1,1,1]},
+  {name:'Xtrackers Sustainable Global Corp Bond',sub:'XSGB · Xtrackers',sleeve:'bond',ocf:0.16,s:[1,1,0,0,1,1,1]},
+  {name:'iShares Global Clean Energy',sub:'INRG · iShares',sleeve:'alt',ocf:0.65,s:[1,1,1,0,0,0,0]},
+  {name:'First Trust Nasdaq Clean Edge',sub:'QCLN · First Trust',sleeve:'alt',ocf:0.60,s:[1,1,0,0,0,0,0]},
+];
+
+function pickEqETF(excl){
+  if(excl[2]||excl[3]) return EQ_ETFS[0];
+  if(excl[1]&&!excl[4]&&!excl[5]&&!excl[6]) return EQ_ETFS[1];
+  return EQ_ETFS[2];
+}
+function calcOCF(eqETF,rk){
+  const rp=RISK_PROFILES[rk];
+  return (rp.eq/100)*eqETF.ocf+(rp.bd/100)*BOND_ETF.ocf+(rp.al/100)*ALT_ETF.ocf;
+}
+function fundCode(excl,rk){
+  return`CEF-${rk.substring(0,3).toUpperCase()}-${excl.map(v=>v?1:0).join('')}`;
+}
+function fmtPct(v){return(v*100).toFixed(2)+'%';}
+function fmtBps(v){return Math.round(v*10000)+' bps';}
+function fmtGbp(v){return'£'+Math.round(v).toLocaleString();}
+
+// ═══ TAB 2: ETF TABLE ═══
+(function(){
+  const sleeveLabel={equity:'Ethical Equities',bond:'Green Bonds',alt:'Sustainable Alt.'};
+  const sleeveClass={equity:'sp-e',bond:'sp-b',alt:'sp-a'};
+  document.getElementById('etfTbody').innerHTML=ETF_TABLE_DATA.map(e=>{
+    const dots=e.s.map(v=>v===1?`<td><span class="sd sd-y">✓</span></td>`:v===2?`<td><span class="sd sd-p">~</span></td>`:`<td><span class="sd sd-n">–</span></td>`).join('');
+    return`<tr><td><div class="en">${e.name}</div><div class="es">${e.sub}</div></td><td><span class="sp ${sleeveClass[e.sleeve]}">${sleeveLabel[e.sleeve]}</span></td><td><span class="ov">${e.ocf.toFixed(2)}%</span></td>${dots}</tr>`;
+  }).join('');
+})();
+
+// ═══ TAB 1: COMBINATIONS ═══
+const ABBR=['Environment','Oil & Gas','Mining','Animal Testing','Weapons','Human Rights','Tobacco'];
+function getCombos(n){
+  const r=[];
+  for(let m=0;m<128;m++){const b=[];for(let i=0;i<7;i++)if(m&(1<<i))b.push(i);if(b.length===n)r.push(b);}
+  return r;
+}
+const TIERS=Array.from({length:8},(_,i)=>({n:i,combos:getCombos(i)}));
+let aT=1,pg=0;const PS=20;
+function renderTiers(){
+  document.getElementById('tierGrid').innerHTML=TIERS.map((t,i)=>{
+    const w=t.n===0?'none':t.n===7?'all':'excl.';const c=t.combos.length||1;
+    return`<div class="tc${i===aT?' on':''}" onclick="selTier(${i})"><div class="tc-n">${t.n}</div><div class="tc-w">${w}</div><div class="tc-b">${c}×4</div></div>`;
+  }).join('');
+}
+function renderCombos(){
+  const tier=TIERS[aT];const panel=document.getElementById('comboPanel');
+  if(tier.combos.length===0){
+    const m=tier.n===0?'<strong>Base fund</strong> — no exclusions. 4 fund pots, one per risk profile.':'<strong>Maximum exclusion</strong> — all 7 excluded. 4 fund pots, one per risk profile.';
+    panel.innerHTML=`<div class="ch"><span class="ch-t">${tier.n===0?'No exclusions':'All 7 excluded'}</span><span class="ch-s">4 fund pots</span></div><div class="co-empty">${m}</div>`;return;
+  }
+  const start=pg*PS;const slice=tier.combos.slice(start,start+PS);const tp=Math.ceil(tier.combos.length/PS);
+  const rows=slice.map((b,i)=>`<div class="co-item"><span class="co-idx">${start+i+1}</span><div class="tags">${b.map(x=>`<span class="tag">${ABBR[x]}</span>`).join('')}</div></div>`).join('');
+  const pag=tp>1?`<div class="pag"><span class="pag-i">Showing ${start+1}–${Math.min(start+PS,tier.combos.length)} of ${tier.combos.length} (${tier.combos.length*4} fund pots)</span><div class="pag-b"><button onclick="chPg(-1)" ${pg===0?'disabled':''}>← Prev</button><button onclick="chPg(1)" ${pg>=tp-1?'disabled':''}>Next →</button></div></div>`:'';
+  panel.innerHTML=`<div class="ch"><span class="ch-t">${tier.combos.length} combo${tier.combos.length>1?'s':''} × 4 risk profiles — ${tier.n} exclusion${tier.n!==1?'s':''}</span><span class="ch-s">${tier.combos.length*4} fund pots</span></div>${rows}${pag}`;
+}
+function selTier(i){aT=i;pg=0;renderTiers();renderCombos();}
+function chPg(d){const tp=Math.ceil(TIERS[aT].combos.length/PS);pg=Math.max(0,Math.min(pg+d,tp-1));renderCombos();}
+renderTiers();renderCombos();
+
+// ═══ TAB 4: FUND BUILDER ═══
+let selExcl=[false,false,false,false,false,false,false];
+let selRisk='balanced';
+
+function renderExclGrid(){
+  document.getElementById('exclGrid').innerHTML=EXCL_META.map((e,i)=>`
+    <div class="et${selExcl[i]?' on':''}" onclick="togExcl(${i})">
+      <span class="et-emoji">${e.emoji}</span>
+      <span class="et-label">${e.label}</span>
+      <span class="et-chk">✓</span>
+    </div>`).join('');
+}
+function renderRiskSel(){
+  document.getElementById('riskSel').innerHTML=Object.entries(RISK_PROFILES).map(([k,rp])=>`
+    <div class="ro ${rp.cls}${selRisk===k?' on':''}" onclick="setRisk('${k}')">
+      <div class="ro-name">${rp.label}</div>
+      <div class="ro-ret">${rp.ret}% / yr</div>
+    </div>`).join('');
+}
+function renderFactsheet(){
+  const rp=RISK_PROFILES[selRisk];
+  const eq=pickEqETF(selExcl);
+  const ocf=calcOCF(eq,selRisk);
+  const allIn=ocf+SECCL+CLEAVA;
+  const nExcl=selExcl.filter(Boolean).length;
+  const code=fundCode(selExcl,selRisk);
+
+  // Coverage
+  const covItems=EXCL_META.map((e,i)=>{
+    if(!selExcl[i]) return`<div class="cv off"><div class="cv-ico">${e.emoji}</div><div class="cv-name">${e.label}</div><div class="cv-st off">Not selected</div></div>`;
+    const c=eq.covers[i];
+    if(c===1) return`<div class="cv ok"><div class="cv-ico">${e.emoji}</div><div class="cv-name">${e.label}</div><div class="cv-st ok">✓ Fully screened</div></div>`;
+    if(c===2) return`<div class="cv warn"><div class="cv-ico">${e.emoji}</div><div class="cv-name">${e.label}</div><div class="cv-st warn">~ Partially screened</div></div>`;
+    return`<div class="cv gap"><div class="cv-ico">${e.emoji}</div><div class="cv-name">${e.label}</div><div class="cv-st err">⚠ Confirm with SECCL</div></div>`;
+  }).join('');
+
+  // Inline cost calculator (3 pot sizes)
+  const pots=[10000,50000,100000];
+  const potCards=pots.map(p=>`
+    <div class="bcc">
+      <div class="bcc-pot">£${p.toLocaleString()} pot</div>
+      <div class="bcc-fee">${fmtGbp(p*allIn)}/yr</div>
+      <div class="bcc-sub">${fmtPct(allIn)} all-in</div>
+    </div>`).join('');
+
+  // Competitor comparison at £50k
+  const pot50=50000;
+  const compRows=COMPETITORS.map(c=>{
+    const theirCost=Math.round(pot50*c.fee);
+    const myCost=Math.round(pot50*allIn);
+    const save=theirCost-myCost;
+    return`<tr><td class="bct-name">${c.name}</td><td class="bct-fee" style="color:var(--gray-400)">${fmtPct(c.fee)}</td><td>${fmtGbp(theirCost)}/yr</td><td class="bct-save pos">Save ${fmtGbp(save)}/yr</td></tr>`;
+  }).join('');
+  const myRow=`<tr class="my-row"><td class="bct-name">Cleava <span class="cb">THIS FUND</span></td><td class="bct-fee" style="color:var(--teal-600)">${fmtPct(allIn)}</td><td>${fmtGbp(pot50*allIn)}/yr</td><td class="bct-save me">Your fund</td></tr>`;
+
+  document.getElementById('factsheet').innerHTML=`
+    <div class="fs-top">
+      <div class="fc">${code}</div>
+      <div class="ft">Cleava Ethical ${rp.label} Fund</div>
+      <div class="fsu">${nExcl} exclusion${nExcl!==1?'s':''} active · ${rp.vol} volatility · ${rp.ret}% target return</div>
+    </div>
+    <div class="fss">
+      <div class="fst"><div class="fst-l">ETF OCF</div><div class="fst-v tl">${fmtPct(ocf)}</div></div>
+      <div class="fst"><div class="fst-l">All-in fee</div><div class="fst-v tl">${fmtPct(allIn)}</div></div>
+      <div class="fst"><div class="fst-l">Target return</div><div class="fst-v">${rp.ret}% / yr</div></div>
+    </div>
+    <div class="as">
+      <div class="as-l">Fund allocation</div>
+      <div class="av">
+        <div class="av-s eq" style="width:${rp.eq}%">${rp.eq}%</div>
+        <div class="av-s bd" style="width:${rp.bd}%">${rp.bd}%</div>
+        <div class="av-s al" style="width:${rp.al}%">${rp.al}%</div>
+      </div>
+      <div class="al-leg">
+        <div class="al-li"><div class="al-dot" style="background:var(--teal-600)"></div>Ethical Equities</div>
+        <div class="al-li"><div class="al-dot" style="background:var(--blue)"></div>Green Bonds</div>
+        <div class="al-li"><div class="al-dot" style="background:var(--purple)"></div>Sustainable Alt.</div>
+      </div>
+    </div>
+    <div class="slvs">
+      <div class="as-l" style="padding-top:16px">ETF holdings</div>
+      <div class="sr">
+        <div class="sb2"><div class="sb2-pct">${rp.eq}%</div><div class="sb2-lbl eq">Ethical Equities</div><div class="sb2-etf">${eq.name}</div><div class="sb2-prov">${eq.prov}</div><div class="sb2-ocf">OCF ${fmtPct(eq.ocf)}</div></div>
+        <div class="sb2"><div class="sb2-pct">${rp.bd}%</div><div class="sb2-lbl bd">Green Bonds</div><div class="sb2-etf">${BOND_ETF.name}</div><div class="sb2-prov">${BOND_ETF.prov}</div><div class="sb2-ocf">OCF ${fmtPct(BOND_ETF.ocf)}</div></div>
+        <div class="sb2"><div class="sb2-pct">${rp.al}%</div><div class="sb2-lbl al">Sustainable Alt.</div><div class="sb2-etf">${ALT_ETF.name}</div><div class="sb2-prov">${ALT_ETF.prov}</div><div class="sb2-ocf">OCF ${fmtPct(ALT_ETF.ocf)}</div></div>
+      </div>
+    </div>
+    <div class="cvs">
+      <div class="as-l">Exclusion coverage</div>
+      <div class="cv-grid">${covItems}</div>
+    </div>
+    <div class="bld-cost">
+      <div class="as-l">Annual cost to customer (ETF OCF + SECCL 8 bps + Cleava 12 bps)</div>
+      <div class="bld-cost-grid">${potCards}</div>
+      <div class="as-l" style="margin-top:14px">vs competitors — based on £50,000 pension pot</div>
+      <table class="bct">
+        <thead><tr><th>Provider</th><th>Their fee</th><th>Their annual cost</th><th>You save</th></tr></thead>
+        <tbody>${myRow}${compRows}</tbody>
+      </table>
+    </div>
+    <div class="rb-section">
+      <div class="as-l">Rebalancing rules</div>
+      <p style="font-size:12px;color:var(--gray-400);line-height:1.5;margin-bottom:10px;">ETFs handle stock-level concentration automatically. Cleava's responsibility is keeping this fund's sleeve split on target as markets drift.</p>
+      <div class="rb-controls">
+        <div class="rb-group">
+          <span class="rb-group-label">Drift threshold</span>
+          <div class="rb-opts">
+            <button class="rb-opt${rbThresh===2?' on':''}" onclick="setRbThresh(2)">2%</button>
+            <button class="rb-opt${rbThresh===5?' on':''}" onclick="setRbThresh(5)">5%</button>
+            <button class="rb-opt${rbThresh===10?' on':''}" onclick="setRbThresh(10)">10%</button>
+          </div>
+        </div>
+        <div class="rb-group">
+          <span class="rb-group-label">Scheduled check</span>
+          <div class="rb-opts">
+            <button class="rb-opt${rbFreq===3?' on':''}" onclick="setRbFreq(3)">Quarterly</button>
+            <button class="rb-opt${rbFreq===6?' on':''}" onclick="setRbFreq(6)">Semi-annual</button>
+            <button class="rb-opt${rbFreq===12?' on':''}" onclick="setRbFreq(12)">Annual</button>
+          </div>
+        </div>
+      </div>
+      <div class="rb-mini-chart" id="rbMiniChart"></div>
+      <div class="rb-mini-stats" id="rbMiniStats"></div>
+      <button class="rb-open-btn" onclick="openFullSim()">Open full rebalancing simulator →</button>
+    </div>`;
+}
+function togExcl(i){selExcl[i]=!selExcl[i];renderExclGrid();renderFactsheet();setTimeout(renderMiniRebal,0);}
+function setRisk(r){selRisk=r;renderRiskSel();renderFactsheet();setTimeout(renderMiniRebal,0);}
+function setRbThresh(v){rbThresh=v;renderFactsheet();setTimeout(renderMiniRebal,0);}
+function setRbFreq(v){rbFreq=v;renderFactsheet();setTimeout(renderMiniRebal,0);}
+// Rebalancing state declared here so renderFactsheet can reference them on first call
+var rbThresh=5, rbFreq=3;
+renderExclGrid();renderRiskSel();renderFactsheet();
+
+// ═══ TAB 5: ALL 512 FUNDS ═══
+const ALL512=(function(){
+  const funds=[];
+  for(let mask=0;mask<128;mask++){
+    const excl=Array.from({length:7},(_,i)=>!!(mask&(1<<i)));
+    for(const [rk,rp] of Object.entries(RISK_PROFILES)){
+      const eq=pickEqETF(excl);
+      const ocf=calcOCF(eq,rk);
+      const allIn=ocf+SECCL+CLEAVA;
+      funds.push({mask,excl,rk,rp,eq,ocf,allIn,code:fundCode(excl,rk),nExcl:excl.filter(Boolean).length});
+    }
+  }
+  return funds;
+})();
+
+let f5RiskFilter='all';
+let f5ExclFilter='all';
+let f5Page=0;const F5PS=30;
+
+function getF5Filtered(){
+  return ALL512.filter(f=>{
+    if(f5RiskFilter!=='all'&&f.rk!==f5RiskFilter)return false;
+    if(f5ExclFilter!=='all'&&f.nExcl!==parseInt(f5ExclFilter))return false;
+    return true;
+  });
+}
+
+function renderF5Filters(){
+  const risks=['all',...Object.keys(RISK_PROFILES)];
+  const riskLabels={all:'All',cautious:'Cautious',balanced:'Balanced',growth:'Growth',adventurous:'Adventurous'};
+  document.getElementById('profileFilters').innerHTML=risks.map(r=>`<button class="f5-btn${f5RiskFilter===r?' on':''}" onclick="setF5Risk('${r}')">${riskLabels[r]}</button>`).join(' ');
+  const excls=['all','0','1','2','3','4','5','6','7'];
+  document.getElementById('exclFilters').innerHTML=excls.map(e=>`<button class="f5-btn${f5ExclFilter===e?' on':''}" onclick="setF5Excl('${e}')">${e==='all'?'All':e}</button>`).join(' ');
+}
+
+function renderF5Table(){
+  const filtered=getF5Filtered();
+  const start=f5Page*F5PS;
+  const slice=filtered.slice(start,start+F5PS);
+  const tp=Math.ceil(filtered.length/F5PS);
+  document.getElementById('f5Summary').innerHTML=`Showing <strong>${Math.min(start+1,filtered.length)}–${Math.min(start+F5PS,filtered.length)}</strong> of <strong>${filtered.length}</strong> fund${filtered.length!==1?'s':''} (${ALL512.length} total)`;
+  document.getElementById('f5Tbody').innerHTML=slice.map(f=>{
+    const exclTags=f.excl.some(Boolean)
+      ?f.excl.map((v,i)=>v?`<span class="f5-tag">${EXCL_META[i].short}</span>`:'').join('')
+      :`<span class="f5-tag none">None</span>`;
+    return`<tr onclick="openInBuilder(${f.mask},'${f.rk}')">
+      <td><span class="f5-code">${f.code}</span></td>
+      <td><span class="f5-profile ${f.rp.f5cls}">${f.rp.label}</span></td>
+      <td><div class="f5-excl-tags">${exclTags}</div></td>
+      <td><span class="f5-etf">${f.eq.short}</span></td>
+      <td><span class="f5-ocf">${fmtPct(f.ocf)}</span></td>
+      <td><span class="f5-allin">${fmtPct(f.allIn)}</span></td>
+      <td><button class="f5-view" onclick="event.stopPropagation();openInBuilder(${f.mask},'${f.rk}')">Open →</button></td>
+    </tr>`;
+  }).join('');
+  const pag=document.getElementById('f5Pag');
+  if(tp>1){
+    pag.style.display='flex';
+    pag.innerHTML=`<span class="pag-i">Page ${f5Page+1} of ${tp}</span><div class="pag-b"><button onclick="f5ChPg(-1)" ${f5Page===0?'disabled':''}>← Prev</button><button onclick="f5ChPg(1)" ${f5Page>=tp-1?'disabled':''}>Next →</button></div>`;
+  } else { pag.style.display='none'; }
+}
+
+function setF5Risk(r){f5RiskFilter=r;f5Page=0;renderF5Filters();renderF5Table();}
+function setF5Excl(e){f5ExclFilter=e;f5Page=0;renderF5Filters();renderF5Table();}
+function f5ChPg(d){const tp=Math.ceil(getF5Filtered().length/F5PS);f5Page=Math.max(0,Math.min(f5Page+d,tp-1));renderF5Table();}
+
+function openInBuilder(mask,rk){
+  selExcl=Array.from({length:7},(_,i)=>!!(mask&(1<<i)));
+  selRisk=rk;
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-t4').classList.add('active');
+  document.querySelectorAll('.tab-btn')[3].classList.add('active');
+  renderExclGrid();renderRiskSel();renderFactsheet();setTimeout(renderMiniRebal,0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+renderF5Filters();renderF5Table();
+
+// ═══ REBALANCING ENGINE ═══
+const GROWTH={eq:0.09,bd:0.035,al:0.08};
+function mRate(a){return Math.pow(1+a,1/12)-1;}
+
+var s6Risk='balanced', s6Horizon=5;
+
+function simulate(rk,potSize,threshPct,freqMo,horizonYrs){
+  const rp=RISK_PROFILES[rk];
+  const tgt={eq:rp.eq/100,bd:rp.bd/100,al:rp.al/100};
+  let eq=potSize*tgt.eq, bd=potSize*tgt.bd, al=potSize*tgt.al;
+  const mr={eq:mRate(GROWTH.eq),bd:mRate(GROWTH.bd),al:mRate(GROWTH.al)};
+  const months=horizonYrs*12;
+  const snaps=[], events=[];
+  for(let m=0;m<=months;m++){
+    const tot=eq+bd+al;
+    const eqP=eq/tot,bdP=bd/tot,alP=al/tot;
+    const drift=Math.max(Math.abs(eqP-tgt.eq),Math.abs(bdP-tgt.bd),Math.abs(alP-tgt.al))*100;
+    snaps.push({m,eq,bd,al,tot,eqP,bdP,alP,drift});
+    if(m>0){
+      const timeTrig=freqMo>0&&m%freqMo===0;
+      const driftTrig=threshPct>0&&drift>=threshPct;
+      if(timeTrig||driftTrig){
+        const reason=timeTrig&&driftTrig?'Both':timeTrig?'Schedule':'Drift';
+        const trades={eq:tot*tgt.eq-eq,bd:tot*tgt.bd-bd,al:tot*tgt.al-al};
+        events.push({m,drift:drift.toFixed(1),tot,trades,reason,
+          before:{eqP,bdP,alP},after:{eqP:tgt.eq,bdP:tgt.bd,alP:tgt.al}});
+        eq=tot*tgt.eq; bd=tot*tgt.bd; al=tot*tgt.al;
+      }
+    }
+    eq*=(1+mr.eq); bd*=(1+mr.bd); al*=(1+mr.al);
+  }
+  return{snaps,events};
+}
+
+function buildSVG(snaps,events,tgt,mini){
+  const W=mini?380:680, H=mini?120:220;
+  const PL=mini?30:40,PR=10,PT=10,PB=mini?24:36;
+  const cW=W-PL-PR, cH=H-PT-PB;
+  const maxM=snaps[snaps.length-1].m;
+  const allP=snaps.flatMap(s=>[s.eqP,s.bdP,s.alP]);
+  const yMn=Math.max(0,Math.min(...allP)-0.03), yMx=Math.min(1,Math.max(...allP)+0.03);
+  const xS=m=>PL+(m/maxM)*cW;
+  const yS=p=>PT+cH-((p-yMn)/(yMx-yMn))*cH;
+  function path(key){return snaps.map((s,i)=>`${i===0?'M':'L'}${xS(s.m).toFixed(1)},${yS(s[key+'P']).toFixed(1)}`).join(' ');}
+  const yTicks=mini?3:5;
+  const grid=Array.from({length:yTicks+1},(_,i)=>{
+    const v=yMn+(i/yTicks)*(yMx-yMn), y=yS(v);
+    return`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W-PR}" y2="${y.toFixed(1)}" stroke="#EEEDE9" stroke-width="1"/>
+    <text x="${PL-4}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="${mini?7:9}" fill="#9A9890">${Math.round(v*100)}%</text>`;
+  }).join('');
+  const nYr=maxM/12;
+  const step=nYr<=3?1:nYr<=6?2:5;
+  const xLbls=Array.from({length:Math.floor(nYr/step)+1},(_,i)=>{
+    const yr=i*step, x=xS(yr*12);
+    return`<text x="${x.toFixed(1)}" y="${H-PB+14}" text-anchor="middle" font-size="${mini?7:9}" fill="#9A9890">Yr ${yr}</text>`;
+  }).join('');
+  const evtLines=events.map(e=>{
+    const x=xS(e.m);
+    return`<line x1="${x.toFixed(1)}" y1="${PT}" x2="${x.toFixed(1)}" y2="${H-PB}" stroke="#B45309" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+    <circle cx="${x.toFixed(1)}" cy="${PT+6}" r="${mini?4:5}" fill="#B45309" opacity="0.85"/>
+    <text x="${x.toFixed(1)}" y="${PT+9}" text-anchor="middle" font-size="6" fill="white" font-weight="700">R</text>`;
+  }).join('');
+  const tgtLines=[['eq','#0F6E56'],['bd','#378ADD'],['al','#7B5EA7']].map(([k,c])=>{
+    const y=yS(tgt[k]); return`<line x1="${PL}" y1="${y.toFixed(1)}" x2="${W-PR}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="1" stroke-dasharray="5,4" opacity="0.35"/>`;
+  }).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+    ${grid}${xLbls}${tgtLines}${evtLines}
+    <path d="${path('eq')}" fill="none" stroke="#0F6E56" stroke-width="${mini?1.5:2}"/>
+    <path d="${path('bd')}" fill="none" stroke="#378ADD" stroke-width="${mini?1.5:2}"/>
+    <path d="${path('al')}" fill="none" stroke="#7B5EA7" stroke-width="${mini?1.5:2}"/>
+    <line x1="${PL}" y1="${PT}" x2="${PL}" y2="${H-PB}" stroke="#EEEDE9"/>
+    <line x1="${PL}" y1="${H-PB}" x2="${W-PR}" y2="${H-PB}" stroke="#EEEDE9"/>
+  </svg>`;
+}
+
+function renderMiniRebal(){
+  const rp=RISK_PROFILES[selRisk];
+  const tgt={eq:rp.eq/100,bd:rp.bd/100,al:rp.al/100};
+  const{snaps,events}=simulate(selRisk,50000,rbThresh,rbFreq,3);
+  const mc=document.getElementById('rbMiniChart');
+  const ms=document.getElementById('rbMiniStats');
+  if(!mc||!ms)return;
+  mc.innerHTML=buildSVG(snaps,events,tgt,true);
+  const maxD=Math.max(...snaps.map(s=>s.drift)).toFixed(1);
+  const perYr=(events.length/3).toFixed(1);
+  ms.innerHTML=`
+    <div class="rb-stat"><div class="rb-stat-v">${events.length}</div><div class="rb-stat-l">Rebalances in 3 yrs</div></div>
+    <div class="rb-stat"><div class="rb-stat-v amber">${maxD}%</div><div class="rb-stat-l">Peak drift</div></div>
+    <div class="rb-stat"><div class="rb-stat-v">${perYr}</div><div class="rb-stat-l">Per year (avg)</div></div>`;
+}
+function openFullSim(){
+  s6Risk=selRisk;
+  showTab('t6',document.querySelectorAll('.tab-btn')[5]);
+  runSim();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// Tab 6 state
+var s6Thresh=5, s6Freq=3;
+const S6_THRESHOLDS=[{v:2,l:'2%'},{v:5,l:'5%'},{v:10,l:'10%'},{v:0,l:'None'}];
+const S6_FREQS=[{v:3,l:'Quarterly'},{v:6,l:'Semi-annual'},{v:12,l:'Annual'},{v:0,l:'None'}];
+const S6_HORIZONS=[{v:1,l:'1 year'},{v:3,l:'3 years'},{v:5,l:'5 years'},{v:10,l:'10 years'}];
+
+function initTab6(){
+  // Risk opts
+  document.getElementById('s6RiskOpts').innerHTML=Object.entries(RISK_PROFILES).map(([k,rp])=>
+    `<button class="sim-opt${s6Risk===k?' on':''}" onclick="setS6('risk','${k}')">${rp.label}</button>`).join('');
+  // Threshold opts
+  document.getElementById('s6ThreshOpts').innerHTML=S6_THRESHOLDS.map(o=>
+    `<button class="sim-opt${s6Thresh===o.v?' on':''}" onclick="setS6('thresh',${o.v})">${o.l}</button>`).join('');
+  // Freq opts
+  document.getElementById('s6FreqOpts').innerHTML=S6_FREQS.map(o=>
+    `<button class="sim-opt${s6Freq===o.v?' on':''}" onclick="setS6('freq',${o.v})">${o.l}</button>`).join('');
+  // Horizon opts
+  document.getElementById('s6HorizOpts').innerHTML=S6_HORIZONS.map(o=>
+    `<button class="sim-opt${s6Horizon===o.v?' on':''}" onclick="setS6('horiz',${o.v})">${o.l}</button>`).join('');
+}
+function setS6(type,val){
+  if(type==='risk')s6Risk=val;
+  else if(type==='thresh')s6Thresh=val;
+  else if(type==='freq')s6Freq=val;
+  else if(type==='horiz')s6Horizon=val;
+  initTab6();runSim();
+}
+function runSim(){
+  const pot=parseInt(document.getElementById('s6Pot')?.value||50000);
+  const rp=RISK_PROFILES[s6Risk];
+  const tgt={eq:rp.eq/100,bd:rp.bd/100,al:rp.al/100};
+  const{snaps,events}=simulate(s6Risk,pot,s6Thresh,s6Freq,s6Horizon);
+  // Summary cards
+  const finalTot=snaps[snaps.length-1].tot;
+  const maxDrift=Math.max(...snaps.map(s=>s.drift));
+  const growth=((finalTot/pot-1)*100).toFixed(1);
+  document.getElementById('s6Summary').innerHTML=`
+    <div class="sim-card"><div class="sim-card-l">Rebalance events</div><div class="sim-card-v am">${events.length}</div></div>
+    <div class="sim-card"><div class="sim-card-l">Peak drift</div><div class="sim-card-v am">${maxDrift.toFixed(1)}%</div></div>
+    <div class="sim-card"><div class="sim-card-l">Final pot value</div><div class="sim-card-v tl">${fmtGbp(finalTot)}</div></div>
+    <div class="sim-card"><div class="sim-card-l">Illustrative growth</div><div class="sim-card-v">+${growth}%</div></div>`;
+  // Chart
+  document.getElementById('s6Chart').innerHTML=buildSVG(snaps,events,tgt,false);
+  // Event log
+  const logEl=document.getElementById('s6Log');
+  if(events.length===0){
+    logEl.innerHTML=`<div class="no-events">No rebalancing events in this period — your threshold and frequency settings meant the fund stayed within tolerance throughout.</div>`;
+    return;
+  }
+  const reasonClass={Drift:'rbl-thresh',Schedule:'rbl-sched',Both:'rbl-both'};
+  const rows=events.map(e=>{
+    const yr=Math.floor(e.m/12), mo=e.m%12;
+    const tradeStr=['eq','bd','al'].map((k,i)=>{
+      const t=e.trades[k];
+      const lbl=['Equities','Bonds','Alt'][i];
+      const sign=t>0?'+':'';
+      const cls=t>0?'buy':'sell';
+      return`<span class="rbl-trade ${cls}">${sign}${fmtGbp(Math.abs(t))} ${lbl}</span>`;
+    }).join(' &nbsp;');
+    return`<tr>
+      <td class="rbl-mo">Yr ${yr} Mo ${mo||12}</td>
+      <td><span class="rbl-reason ${reasonClass[e.reason]}">${e.reason}</span></td>
+      <td class="rbl-drift">${e.drift}%</td>
+      <td>${tradeStr}</td>
+      <td style="font-size:11px;color:var(--gray-700)">${fmtGbp(e.tot)}</td>
+    </tr>`;
+  }).join('');
+  logEl.innerHTML=`<table class="rbl"><thead><tr><th>Period</th><th>Trigger</th><th>Drift</th><th>Trades (approximate)</th><th>Pot value</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+initTab6();runSim();
+
+// ═══ TAB SWITCHER ═══
+function showTab(id,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+</script>
+</body>
+</html>
